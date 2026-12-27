@@ -26,7 +26,8 @@ RUN apt-get update \
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
     DOCTOOL_DATA_DIR=/data DOCTOOL_WEB_DIR=/app/web/dist \
     DOCTOOL_HOST=0.0.0.0 DOCTOOL_ALLOW_LAN=1 DOCTOOL_PORT=8000 \
-    DOCTOOL_SOFFICE=/usr/bin/soffice HOME=/data
+    DOCTOOL_SOFFICE=/usr/bin/soffice HOME=/data \
+    DOCTOOL_VISITOR_LIBRARIES=1
 WORKDIR /app/api
 COPY api/pyproject.toml ./
 COPY api/doctool ./doctool

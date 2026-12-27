@@ -47,9 +47,11 @@ def add_version(
     return version
 
 
-def create_document(db: Session, blobs: BlobStore, data: bytes, filename: str) -> Document:
+def create_document(
+    db: Session, blobs: BlobStore, data: bytes, filename: str, owner: str
+) -> Document:
     filename = safe_filename(filename)
-    doc = Document(name=filename, tags=[])
+    doc = Document(name=filename, tags=[], owner=owner)
     db.add(doc)
     db.flush()
     add_version(db, blobs, doc, data, filename)
@@ -57,8 +59,9 @@ def create_document(db: Session, blobs: BlobStore, data: bytes, filename: str) -
     return doc
 
 
-def list_documents(db: Session) -> list[Document]:
-    return list(db.scalars(select(Document).order_by(Document.created_at.desc())))
+def list_documents(db: Session, owner: str) -> list[Document]:
+    query = select(Document).where(Document.owner == owner)
+    return list(db.scalars(query.order_by(Document.created_at.desc())))
 
 
 def gc_blob(db: Session, blobs: BlobStore, sha: str | None) -> None:
@@ -78,6 +81,17 @@ def delete_document(db: Session, blobs: BlobStore, doc: Document) -> None:
     db.commit()
     for sha in shas:
         gc_blob(db, blobs, sha)
+
+
+def purge_expired_documents(db: Session, blobs: BlobStore, ttl_hours: int) -> int:
+    """Delete visitors' documents older than the TTL. The local library (owner "") never expires."""
+    cutoff = datetime.now(UTC) - timedelta(hours=ttl_hours)
+    old = list(
+        db.scalars(select(Document).where(Document.owner != "", Document.created_at < cutoff))
+    )
+    for doc in old:
+        delete_document(db, blobs, doc)
+    return len(old)
 
 
 def purge_expired_tasks(db: Session, blobs: BlobStore, ttl_hours: int) -> int:

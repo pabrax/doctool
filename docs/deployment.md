@@ -17,6 +17,22 @@ local Python install.
 > [Expose it beyond localhost](#4-expose-it-beyond-localhost)). [SPEC.md](SPEC.md) section 9 treats
 > any LAN exposure as a security-critical change.
 
+## Public demo: one private library per visitor
+
+The image sets `DOCTOOL_VISITOR_LIBRARIES=1`. Each browser gets a random anonymous cookie and can
+only reach its own documents and tasks; anything else answers 404. The database keeps a hash of the
+cookie, never the cookie. Documents are deleted `DOCTOOL_LIBRARY_TTL_HOURS` hours after the upload
+(24 by default, checked every 10 minutes).
+
+The Compose file sets it to `0`: one library for one person, which never expires. A document saved
+in one mode is not visible in the other.
+
+What it does not do:
+
+- It is not a login. Whoever has the cookie has the library, and clearing cookies loses it.
+- It does not limit how many files or conversions one visitor can send.
+- The server still processes the files unencrypted, so a demo is no place for sensitive documents.
+
 ## Prerequisites
 
 - Docker Engine with the Compose plugin (`docker compose`).
@@ -54,6 +70,7 @@ not bundled. The Compress tool uses Pillow instead; no current tool needs Ghosts
 | `DOCTOOL_ALLOW_LAN` | `1` | Required to bind anything other than `127.0.0.1`/`localhost` |
 | `DOCTOOL_PORT` | `8000` | Port inside the container |
 | `DOCTOOL_SOFFICE` | `/usr/bin/soffice` | LibreOffice program |
+| `DOCTOOL_VISITOR_LIBRARIES` | `1` | One private, expiring library per visitor; `0` for a single permanent one |
 | `HOME` | `/data` | Keeps LibreOffice's home files on the writable volume |
 
 `DOCTOOL_ALLOW_LAN=1` only lets the process bind `0.0.0.0` inside the container. What limits

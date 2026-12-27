@@ -38,6 +38,8 @@ class Base(DeclarativeBase):
 class Document(Base):
     __tablename__ = "document"
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    # Visitor key (hash of the cookie token); "" is the single local library.
+    owner: Mapped[str] = mapped_column(String(64), default="", server_default="", index=True)
     name: Mapped[str] = mapped_column(String(255))
     tags: Mapped[list] = mapped_column(JSON, default=list)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=now)
@@ -66,6 +68,7 @@ class Version(Base):
 class Task(Base):
     __tablename__ = "task"
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    owner: Mapped[str] = mapped_column(String(64), default="", server_default="", index=True)
     tool: Mapped[str] = mapped_column(String(64))
     params: Mapped[dict] = mapped_column(JSON, default=dict)
     state: Mapped[str] = mapped_column(String(32), default="waiting")
@@ -104,3 +107,10 @@ def _add_missing_columns(engine) -> None:
         cols = {row[1] for row in con.exec_driver_sql("PRAGMA table_info(task)")}
         if cols and "warnings" not in cols:
             con.exec_driver_sql("ALTER TABLE task ADD COLUMN warnings JSON")
+        for table in ("document", "task"):
+            cols = {row[1] for row in con.exec_driver_sql(f"PRAGMA table_info({table})")}
+            if "owner" not in cols:
+                con.exec_driver_sql(
+                    f"ALTER TABLE {table} ADD COLUMN owner VARCHAR(64) NOT NULL DEFAULT ''"
+                )
+                con.exec_driver_sql(f"CREATE INDEX ix_{table}_owner ON {table} (owner)")

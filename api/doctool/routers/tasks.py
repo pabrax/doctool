@@ -24,10 +24,10 @@ from sqlalchemy.orm import Session
 from doctool import library
 from doctool.config import Settings
 from doctool.db import Document, Task, TaskFile, Version
-from doctool.deps import get_blobs, get_db, get_settings
+from doctool.deps import get_blobs, get_db, get_owner, get_settings
 from doctool.http import content_disposition
 from doctool.pdfio import InvalidPdf
-from doctool.routers.library import read_upload
+from doctool.routers.library import get_version_or_404, read_upload
 from doctool.schemas import ProcessBody, TaskCreate, TaskOut, ToolOut
 from doctool.storage import BlobStore
 from doctool.tools.base import Tool, ToolError, ToolInput, redact, registry, secret_fields
@@ -63,9 +63,9 @@ def get_secrets(request: Request) -> dict[str, dict]:
     return request.app.state.secrets
 
 
-def get_task_or_404(db: Session, task_id: str) -> Task:
+def get_task_or_404(db: Session, task_id: str, owner: str) -> Task:
     task = db.get(Task, task_id)
-    if not task:
+    if not task or task.owner != owner:
         raise HTTPException(404, "task not found")
     return task
 
@@ -108,11 +108,14 @@ def list_tools():
 
 @router.post("/tasks", response_model=TaskOut, status_code=201)
 def create_task(
-    body: TaskCreate, db: Session = Depends(get_db), secrets: dict = Depends(get_secrets)
+    body: TaskCreate,
+    db: Session = Depends(get_db),
+    secrets: dict = Depends(get_secrets),
+    owner: str = Depends(get_owner),
 ):
     tool = get_tool_or_404(body.tool)
     params = validate_params(tool, body.params)
-    task = Task(tool=tool.id, params=redact(params), state="waiting")
+    task = Task(tool=tool.id, params=redact(params), state="waiting", owner=owner)
     db.add(task)
     db.commit()
     held = {k: body.params[k] for k in secret_fields(tool.Params) if k in body.params}
@@ -130,8 +133,13 @@ def task_out(task: Task, blobs: BlobStore) -> TaskOut:
 
 
 @router.get("/tasks/{task_id}", response_model=TaskOut)
-def get_task(task_id: str, db: Session = Depends(get_db), blobs: BlobStore = Depends(get_blobs)):
-    return task_out(get_task_or_404(db, task_id), blobs)
+def get_task(
+    task_id: str,
+    db: Session = Depends(get_db),
+    blobs: BlobStore = Depends(get_blobs),
+    owner: str = Depends(get_owner),
+):
+    return task_out(get_task_or_404(db, task_id, owner), blobs)
 
 
 @router.post("/tasks/{task_id}/files", response_model=TaskOut, status_code=201)
@@ -142,8 +150,9 @@ async def add_task_file(
     db: Session = Depends(get_db),
     blobs: BlobStore = Depends(get_blobs),
     settings: Settings = Depends(get_settings),
+    owner: str = Depends(get_owner),
 ):
-    task = get_task_or_404(db, task_id)
+    task = get_task_or_404(db, task_id, owner)
     if task.state != "waiting":
         raise HTTPException(409, "task is not waiting for files")
     tool = get_tool_or_404(task.tool)
@@ -151,9 +160,7 @@ async def add_task_file(
     if tool.id in _IMAGE_TOOL_IDS and position >= settings.image_max_files:
         raise _too_many(settings)
     if version_id:
-        version = db.get(Version, version_id)
-        if not version or not blobs.exists(version.sha256):
-            raise HTTPException(404, "version not found")
+        version = get_version_or_404(db, blobs, version_id, owner)
         tf = TaskFile(
             role="in",
             position=position,
@@ -202,9 +209,10 @@ def process_task(
     blobs: BlobStore = Depends(get_blobs),
     secrets: dict = Depends(get_secrets),
     settings: Settings = Depends(get_settings),
+    owner: str = Depends(get_owner),
 ):
     body = body or ProcessBody()
-    task = get_task_or_404(db, task_id)
+    task = get_task_or_404(db, task_id, owner)
     if task.state != "waiting":
         raise HTTPException(409, f"task is {task.state}")
     tool = get_tool_or_404(task.tool)
@@ -290,7 +298,7 @@ def process_task(
         _store_outputs(db, blobs, task, ins, outputs, params, body.save_to_library)
     except InvalidPdf as exc:
         db.rollback()
-        task = get_task_or_404(db, task_id)
+        task = get_task_or_404(db, task_id, owner)
         task.state, task.error = "error", "tool produced an invalid PDF"
         secrets.pop(task.id, None)
         db.commit()
@@ -321,7 +329,7 @@ def _store_outputs(db, blobs, task, ins, outputs, params, save_to_library):
                     db, blobs, doc, out.data, out.name, parent, task.tool, history
                 )
             else:
-                doc = Document(name=tf.filename, tags=[])
+                doc = Document(name=tf.filename, tags=[], owner=task.owner)
                 db.add(doc)
                 db.flush()
                 version = library.add_version(
@@ -334,9 +342,12 @@ def _store_outputs(db, blobs, task, ins, outputs, params, save_to_library):
 
 @router.get("/tasks/{task_id}/download")
 def download_task(
-    task_id: str, db: Session = Depends(get_db), blobs: BlobStore = Depends(get_blobs)
+    task_id: str,
+    db: Session = Depends(get_db),
+    blobs: BlobStore = Depends(get_blobs),
+    owner: str = Depends(get_owner),
 ):
-    task = get_task_or_404(db, task_id)
+    task = get_task_or_404(db, task_id, owner)
     outs = [f for f in task.files if f.role == "out"]
     if task.state != "success" or not outs:
         raise HTTPException(409, "task has no output yet")
@@ -371,8 +382,9 @@ def delete_task(
     db: Session = Depends(get_db),
     blobs: BlobStore = Depends(get_blobs),
     secrets: dict = Depends(get_secrets),
+    owner: str = Depends(get_owner),
 ):
-    task = get_task_or_404(db, task_id)
+    task = get_task_or_404(db, task_id, owner)
     shas = {f.sha256 for f in task.files}
     db.delete(task)
     db.commit()

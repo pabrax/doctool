@@ -16,5 +16,10 @@ def get_blobs(request: Request) -> BlobStore:
     return request.app.state.blobs
 
 
+def get_owner(request: Request) -> str:
+    """Whose library this request may touch (set by the visitor middleware)."""
+    return request.state.owner
+
+
 def get_settings(request: Request) -> Settings:
     return request.app.state.settings

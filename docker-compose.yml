@@ -10,6 +10,9 @@ services:
     environment:
       # The container binds 0.0.0.0 internally; the published port above is what limits exposure.
       DOCTOOL_ALLOWED_HOSTS: "127.0.0.1,localhost"
+      # One person on localhost: a single library that never expires (the image defaults to
+      # private libraries per visitor, deleted after 24 hours).
+      DOCTOOL_VISITOR_LIBRARIES: "0"
     read_only: true
     tmpfs:
       - /tmp

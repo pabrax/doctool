@@ -13,6 +13,11 @@ class Settings(BaseModel):
     web_dir: Path | None = Field(default=None, description="built frontend (web/dist) to serve")
     max_upload_bytes: int = 200 * 1024 * 1024
     task_ttl_hours: int = 24
+    # Public demo: one private library per visitor (anonymous cookie), deleted after the TTL.
+    # Off: a single library that never expires, for one person on their own computer.
+    visitor_libraries: bool = False
+    library_ttl_hours: int = 24
+    purge_interval_seconds: float = 600.0
     host: str = "127.0.0.1"
     port: int = 8000
     # Host headers accepted (anti DNS-rebinding). Ports are ignored.
@@ -63,6 +68,8 @@ class Settings(BaseModel):
             _positive(values, env, key, int)
         for key in ("office_timeout_seconds", "office_slot_wait_seconds"):
             _positive(values, env, key, float)
+        values["visitor_libraries"] = env.get("DOCTOOL_VISITOR_LIBRARIES") == "1"
+        _positive(values, env, "library_ttl_hours", int)
         if env.get("DOCTOOL_OFFICE_WARMUP") == "0":
             values["office_warmup"] = False
         host = env.get("DOCTOOL_HOST", "127.0.0.1")
