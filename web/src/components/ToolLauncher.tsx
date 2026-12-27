@@ -35,7 +35,7 @@ export function ToolLauncher() {
           <li key={x.id} data-group={isKnownGroup(x.group) ? x.group : "none"}>
             <Link
               to={toolPath(x.id)}
-              className="flex h-full items-start gap-2 rounded-xl border border-l-4 border-border border-l-g bg-surface px-2 py-2 shadow-card transition duration-200 hover:-translate-y-0.5 hover:border-g motion-reduce:transform-none sm:gap-3 sm:px-3 sm:py-2.5"
+              className="flex h-full items-start gap-2 rounded-xl border border-border bg-surface px-2 py-2 shadow-card transition duration-200 hover:-translate-y-0.5 hover:border-g motion-reduce:transform-none sm:gap-3 sm:px-3 sm:py-2.5"
             >
               <ToolIcon toolId={x.id} group={x.group} className="max-sm:h-8 max-sm:w-8" />
               <span className="min-w-0">

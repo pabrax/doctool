@@ -57,3 +57,5 @@ Contrast, computed with the WCAG relative-luminance formula by a script (not by 
 | fill vs surface (non-text) | 5.36:1 | 9.04:1 | 3 |
 
 Teal is the nearest neighbour of jade for colour-blind users; group and tool names stay as text on every tile and header.
+
+**D2c (2026-12-27, owner approved after the UI critique):** The tool-page header is thin: no tinted band and no side stripes anywhere. D2 is amended: a group colour appears on tool icons/tiles, group markers and the primary action of a tool page (soft tint only for the active navigation item and the drop zone while dragging). The group name stays as text.

@@ -1,7 +1,7 @@
-import { House, Menu, Monitor, Moon, Search, Sun } from "lucide-react";
+import { House, Menu, Monitor, Moon, Search, Sun, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { NavLink, Outlet, Route, Routes, useLocation } from "react-router-dom";
+import { Link, NavLink, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import { ToolIcon } from "@/components/ToolIcon";
 import { LogoMark } from "@/components/Logo";
 import { CommandPalette } from "@/components/CommandPalette";
@@ -16,9 +16,9 @@ import { ToolPage } from "@/pages/ToolPage";
 
 const navLink = ({ isActive }: { isActive: boolean }) =>
   cn(
-    "relative flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors",
+    "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors",
     isActive
-      ? "bg-g-soft font-semibold text-g-ink before:absolute before:inset-y-1.5 before:left-0 before:w-1 before:rounded-full before:bg-g"
+      ? "bg-g-soft font-semibold text-g-ink"
       : "text-text hover:bg-surface-2",
   );
 
@@ -74,36 +74,76 @@ function Shell() {
   const ThemeIcon = themeIcon[theme];
   const themeLabel = { system: t("nav.themeSystem"), light: t("nav.themeLight"), dark: t("nav.themeDark") }[theme];
   const lang = i18n.language.startsWith("es") ? "es" : "en";
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
+  const { pathname } = useLocation();
+
+  useEffect(() => setOpen(false), [pathname]);
+
+  // While the phone drawer is open it is modal: focus moves in, Escape closes, focus returns.
+  useEffect(() => {
+    if (!open) return;
+    const opener = menuButton.current;
+    closeButton.current?.focus();
+    // The command palette may sit on top and consume this Escape.
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && !e.defaultPrevented && setOpen(false);
+    // Widening to the desktop layout must not leave the content inert.
+    const wide = window.matchMedia?.("(min-width: 48rem)");
+    const onWide = () => wide?.matches && setOpen(false);
+    document.addEventListener("keydown", onKey);
+    wide?.addEventListener("change", onWide);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      wide?.removeEventListener("change", onWide);
+      opener?.focus();
+    };
+  }, [open]);
 
   return (
     <div className="flex min-h-full flex-col md:flex-row">
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-accent focus:px-3 focus:py-2 focus:text-accent-fg">
+      <a href="#main" inert={open} className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-accent focus:px-3 focus:py-2 focus:text-accent-fg">
         {t("nav.skip")}
       </a>
+      {open && <div aria-hidden data-testid="menu-backdrop" className="fixed inset-0 z-30 bg-black/50 md:hidden" onClick={() => setOpen(false)} />}
       <aside
         className={cn(
-          "w-full shrink-0 border-b border-border bg-surface md:sticky md:top-0 md:flex md:h-screen md:supports-[height:100dvh]:h-dvh md:flex-col md:w-64 md:border-b-0 md:border-r",
-          open ? "block" : "hidden",
+          "shrink-0 flex-col border-r border-border bg-surface md:sticky md:inset-auto md:top-0 md:z-auto md:flex md:h-screen md:supports-[height:100dvh]:h-dvh md:w-64",
+          open ? "fixed inset-y-0 left-0 z-40 flex w-72 max-w-[85vw]" : "hidden",
         )}
       >
+        <div className="flex justify-end px-3 pt-3 md:hidden">
+          <button
+            ref={closeButton}
+            type="button"
+            aria-label={t("nav.closeMenu")}
+            onClick={() => setOpen(false)}
+            className="inline-flex h-11 w-11 items-center justify-center rounded-md hover:bg-surface-2"
+          >
+            <X aria-hidden className="h-5 w-5" />
+          </button>
+        </div>
         <div className="hidden items-center gap-2.5 px-4 py-4 md:flex">
           <LogoMark className="h-8 w-8" />
           <span className="font-display text-xl font-semibold">{t("app.name")}</span>
         </div>
         <Sidebar onNavigate={() => setOpen(false)} />
       </aside>
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div inert={open} className="flex min-w-0 flex-1 flex-col">
         <header className="flex items-center justify-between gap-2 border-b border-border bg-surface px-3 py-2">
           <button
+            ref={menuButton}
             type="button"
             aria-expanded={open}
             aria-label={t("nav.menu")}
             onClick={() => setOpen((v) => !v)}
-            className="rounded-md p-2 hover:bg-surface-2 md:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-md hover:bg-surface-2 md:hidden"
           >
             <Menu aria-hidden className="h-5 w-5" />
           </button>
-          <p className="font-display hidden text-base text-muted lg:block">{t("app.tagline")}</p>
+          <Link to="/" className="flex min-h-11 items-center gap-2 md:hidden">
+            <LogoMark className="h-7 w-7" />
+            <span className="font-display sr-only text-lg font-semibold min-[360px]:not-sr-only">{t("app.name")}</span>
+          </Link>
           <button
             type="button"
             onClick={() => setPaletteOpen(true)}

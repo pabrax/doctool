@@ -44,6 +44,9 @@ jobs:
       - run: python -m venv .venv && .venv/bin/pip install -e "api/.[dev]"
       - run: npm ci --no-audit --no-fund && npm run build
         working-directory: web
+      # Needs both Python and Node: fails when a tool option changes without its translation.
+      - run: npx vitest run src/components/toolTranslations.test.ts
+        working-directory: web
       - run: npx playwright install --with-deps chromium
         working-directory: web
       - run: npx playwright test

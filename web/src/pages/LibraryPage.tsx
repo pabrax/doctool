@@ -1,9 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Download, FolderOpen, Lock, Trash2 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { Download, Ellipsis, FolderOpen, Lock, Trash2 } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { Button } from "@/components/Button";
 import { Dropzone } from "@/components/Dropzone";
 import { Thumb } from "@/components/Thumb";
 import { ToolIcon } from "@/components/ToolIcon";
@@ -166,11 +165,70 @@ function DocCard({ doc, locale, onDelete }: { doc: Doc; locale: string; onDelete
           >
             <Download aria-hidden className="h-4 w-4" />
           </a>
-          <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={`${t("common.delete")}: ${doc.name}`} onClick={onDelete}>
-            <Trash2 aria-hidden className="h-4 w-4 text-danger" />
-          </Button>
+          <CardMenu name={doc.name} onDelete={onDelete} />
         </div>
       </div>
     </li>
+  );
+}
+
+/** Destructive actions stay one step away, so a row of cards does not read as a row of alarms. */
+function CardMenu({ name, onDelete }: { name: string; onDelete: () => void }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointer = (e: PointerEvent) => !root.current?.contains(e.target as Node) && setOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      trigger.current?.focus();
+    };
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  return (
+    <div
+      ref={root}
+      className="relative ml-auto"
+      onBlur={(e) => e.relatedTarget && !e.currentTarget.contains(e.relatedTarget) && setOpen(false)}
+    >
+      <button
+        ref={trigger}
+        type="button"
+        aria-expanded={open}
+        aria-label={`${t("library.more")}: ${name}`}
+        onClick={() => setOpen((v) => !v)}
+        className="inline-flex h-8 w-8 items-center justify-center rounded-md hover:bg-surface-2"
+      >
+        <Ellipsis aria-hidden className="h-4 w-4" />
+      </button>
+      {open && (
+        <div className="absolute bottom-full right-0 z-10 mb-1 rounded-lg border border-border bg-surface p-1 shadow-card">
+          <button
+            type="button"
+            aria-label={`${t("common.delete")}: ${name}`}
+            onClick={() => {
+              setOpen(false);
+              // This button unmounts with the menu; leave focus somewhere that survives a cancel.
+              trigger.current?.focus();
+              onDelete();
+            }}
+            className="flex min-h-10 items-center gap-2 whitespace-nowrap rounded-md px-3 text-sm text-danger hover:bg-danger-soft"
+          >
+            <Trash2 aria-hidden className="h-4 w-4" />
+            {t("common.delete")}
+          </button>
+        </div>
+      )}
+    </div>
   );
 }

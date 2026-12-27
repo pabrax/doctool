@@ -51,7 +51,7 @@ export function FileList({ items, onChange, needPassword, passwords = {}, onPass
   return (
     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
       <SortableContext items={items.map((i) => i.key)} strategy={verticalListSortingStrategy}>
-        <ul className="grid gap-2" aria-label={t("toolPage.files")}>
+        <ul className="grid grid-cols-[minmax(0,1fr)] gap-2" aria-label={t("toolPage.files")}>
           {items.map((item, index) => (
             <Row
               key={item.key}
@@ -99,7 +99,7 @@ function Row({
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={`rise-in rounded-xl border border-l-4 border-border border-l-g bg-surface px-2 py-2 shadow-card ${isDragging ? "opacity-70 shadow-lg" : ""}`}
+      className={`rise-in rounded-xl border border-border bg-surface px-2 py-2 shadow-card ${isDragging ? "opacity-70 shadow-lg" : ""}`}
     >
       <div className="flex items-center gap-2">
         <button

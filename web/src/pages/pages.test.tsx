@@ -51,12 +51,16 @@ describe("Library page", () => {
     });
     const confirm = vi.spyOn(window, "confirm");
     renderApp("/");
-    const btn = await screen.findByRole("button", { name: /(delete|eliminar): old\.pdf/i });
+    const more = await screen.findByRole("button", { name: /(more actions|más acciones): old\.pdf/i });
+    const choose = async () => {
+      await userEvent.click(more);
+      await userEvent.click(screen.getByRole("button", { name: /(delete|eliminar): old\.pdf/i }));
+    };
     confirm.mockReturnValueOnce(false);
-    await userEvent.click(btn);
+    await choose();
     expect(calls.some((c) => c.method === "DELETE")).toBe(false);
     confirm.mockReturnValueOnce(true);
-    await userEvent.click(btn);
+    await choose();
     await waitFor(() => expect(calls.some((c) => c.method === "DELETE" && c.path === "/documents/d1")).toBe(true));
   });
 

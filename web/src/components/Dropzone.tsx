@@ -87,6 +87,10 @@ export function Dropzone({ accepts, multiple = true, onFiles, extra, compact, gr
         if (!disabled) setOver(true);
       }}
       onDragLeave={() => setOver(false)}
+      onClick={(e) => {
+        // The buttons (and the hidden input, whose synthetic click bubbles here) handle themselves.
+        if (!disabled && !(e.target as HTMLElement).closest("button, a, input, [role=alert]")) input.current?.click();
+      }}
       onDrop={(e) => {
         e.preventDefault();
         setOver(false);
@@ -94,6 +98,7 @@ export function Dropzone({ accepts, multiple = true, onFiles, extra, compact, gr
       }}
       className={cn(
         "flex flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed text-center transition duration-200 motion-reduce:transform-none",
+        !disabled && "cursor-pointer",
         compact ? "px-4 py-3 sm:flex-row sm:justify-center sm:gap-4" : "px-6 py-14",
         over ? "scale-[1.01] border-g bg-g-soft shadow-card" : "border-border bg-surface",
       )}
@@ -109,7 +114,14 @@ export function Dropzone({ accepts, multiple = true, onFiles, extra, compact, gr
         {over ? <FileUp className="h-6 w-6" /> : <Upload className="h-6 w-6" />}
       </span>
       <p className={cn("font-display font-semibold", compact ? "text-base" : "text-xl")}>
-        {over ? t("dropzone.release") : t("dropzone.title")}
+        {over ? (
+          t("dropzone.release")
+        ) : (
+          <>
+            <span className="pointer-coarse:hidden">{t("dropzone.title")}</span>
+            <span className="hidden pointer-coarse:inline">{t("dropzone.titleTouch")}</span>
+          </>
+        )}
       </p>
       <p className="text-xs text-muted">{kind}</p>
       <div className="flex flex-wrap items-center justify-center gap-2">
@@ -136,7 +148,7 @@ export function Dropzone({ accepts, multiple = true, onFiles, extra, compact, gr
         }}
       />
       {rejected > 0 && (
-        <p role="alert" className="text-xs text-danger">
+        <p role="alert" className="max-w-full text-xs text-danger wrap-anywhere">
           {rejectionText()}
         </p>
       )}
