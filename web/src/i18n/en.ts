@@ -172,6 +172,15 @@ const en = {
     "4-3": "4:3",
     "3-2": "3:2",
     "16-9": "16:9",
+    "top-left": "Top left",
+    "top-center": "Top center",
+    "top-right": "Top right",
+    "middle-left": "Middle left",
+    center: "Center",
+    "middle-right": "Middle right",
+    "bottom-left": "Bottom left",
+    "bottom-center": "Bottom center",
+    "bottom-right": "Bottom right",
   },
   common: {
     run: "Run",
@@ -345,6 +354,40 @@ const en = {
       y: "Box mode: distance from the top edge, in pixels.",
       width: "Box mode: width of the box, in pixels.",
       height: "Box mode: height of the box, in pixels.",
+    },
+    imagepdf: {
+      page_size: "“Fit to image” makes each page the size of its picture.",
+      margin: "Space around each picture, in points (72 points = 1 inch).",
+      merge: "Puts all pictures in one PDF. Untick to get one PDF per picture.",
+    },
+    metadata: {
+      title: "A field you do not touch keeps its value. Type in it and then empty it to remove that value.",
+      clear_all: "Removes every metadata field, including the hidden XMP data.",
+    },
+    pagenumber: {
+      format: "{n} is the page number and {total} the page count, for example {n} / {total}.",
+      pages: "Type “all” for every page, or ranges such as 2-10.",
+      skip_first: "Leaves the cover page without a number.",
+    },
+    pdfimage: {
+      pages: "Type “all” for every page, or ranges such as 1-3,5.",
+      quality: "JPG quality. Higher looks better but makes a bigger file.",
+    },
+    protect: { owner_password: "If left empty, the password that opens the file is used." },
+    rotate: {
+      angle: "Degrees, clockwise.",
+      pages: "Type “all” for every page, or ranges such as 1-3,5.",
+    },
+    split: {
+      ranges: "Pages and ranges, for example 1-3,5,8-10.",
+      every: "How many pages each file gets.",
+      max_kb: "Largest size of each file, in KB (1024 KB = 1 MB).",
+      merge_after: "Puts all the ranges into a single file.",
+    },
+    watermark: {
+      mosaic: "Repeats the watermark across the whole page.",
+      pages: "Type “all” for every page, or ranges such as 1-3,5.",
+      scale: "Image width as a fraction of the page (0.4 = 40%).",
     },
   },
   home: {

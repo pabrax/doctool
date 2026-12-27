@@ -174,6 +174,15 @@ const es: Dict = {
     "4-3": "4:3",
     "3-2": "3:2",
     "16-9": "16:9",
+    "top-left": "Arriba a la izquierda",
+    "top-center": "Arriba al centro",
+    "top-right": "Arriba a la derecha",
+    "middle-left": "En medio a la izquierda",
+    center: "Centro",
+    "middle-right": "En medio a la derecha",
+    "bottom-left": "Abajo a la izquierda",
+    "bottom-center": "Abajo al centro",
+    "bottom-right": "Abajo a la derecha",
   },
   common: {
     run: "Ejecutar",
@@ -347,6 +356,40 @@ const es: Dict = {
       y: "Modo recuadro: distancia al borde superior, en píxeles.",
       width: "Modo recuadro: ancho del recuadro, en píxeles.",
       height: "Modo recuadro: alto del recuadro, en píxeles.",
+    },
+    imagepdf: {
+      page_size: "«Ajustar a la imagen» hace cada página del tamaño de su imagen.",
+      margin: "Espacio alrededor de cada imagen, en puntos (72 puntos = 1 pulgada).",
+      merge: "Junta todas las imágenes en un PDF. Desmárcalo para obtener un PDF por imagen.",
+    },
+    metadata: {
+      title: "Un campo que no toques conserva su valor. Si escribes en él y luego lo vacías, ese dato se elimina.",
+      clear_all: "Borra todos los metadatos, incluidos los datos XMP ocultos.",
+    },
+    pagenumber: {
+      format: "{n} es el número de página y {total} el total de páginas, por ejemplo {n} / {total}.",
+      pages: "Escribe «all» para todas las páginas, o rangos como 2-10.",
+      skip_first: "Deja la portada sin número.",
+    },
+    pdfimage: {
+      pages: "Escribe «all» para todas las páginas, o rangos como 1-3,5.",
+      quality: "Calidad del JPG. Más alta se ve mejor, pero el archivo pesa más.",
+    },
+    protect: { owner_password: "Si la dejas vacía, se usa la contraseña que abre el archivo." },
+    rotate: {
+      angle: "Grados en sentido horario.",
+      pages: "Escribe «all» para todas las páginas, o rangos como 1-3,5.",
+    },
+    split: {
+      ranges: "Páginas y rangos, por ejemplo 1-3,5,8-10.",
+      every: "Cuántas páginas lleva cada archivo.",
+      max_kb: "Tamaño máximo de cada archivo, en KB (1024 KB = 1 MB).",
+      merge_after: "Junta todos los rangos en un solo archivo.",
+    },
+    watermark: {
+      mosaic: "Repite la marca de agua por toda la página.",
+      pages: "Escribe «all» para todas las páginas, o rangos como 1-3,5.",
+      scale: "Ancho de la imagen como fracción de la página (0,4 = 40 %).",
     },
   },
   home: {

@@ -1,0 +1,385 @@
+{
+  "compress": {
+    "level": {
+      "enum": [
+        "low",
+        "recommended",
+        "extreme"
+      ]
+    }
+  },
+  "excel2pdf": {
+    "sheets": {
+      "description": "Sheet names or numbers separated by commas, for example 1,3 or Summary. Leave empty for all sheets. Hidden sheets are skipped."
+    },
+    "orientation": {
+      "enum": [
+        "auto",
+        "portrait",
+        "landscape"
+      ],
+      "description": "Auto picks landscape for wide sheets."
+    },
+    "fit_width": {
+      "description": "Shrinks wide sheets so no column is cut off to another page."
+    },
+    "fit_sheet": {
+      "description": "Each sheet becomes a single page. Large sheets get very small text."
+    }
+  },
+  "html2pdf": {
+    "page_size": {
+      "enum": [
+        "a4",
+        "letter"
+      ],
+      "description": "Paper size of the PDF."
+    },
+    "orientation": {
+      "enum": [
+        "auto",
+        "portrait",
+        "landscape"
+      ],
+      "description": "Auto keeps portrait unless the page asks for landscape."
+    },
+    "print_backgrounds": {
+      "description": "Turn off to save ink when printing."
+    }
+  },
+  "imageclean": {},
+  "imagecompress": {
+    "preset": {
+      "enum": [
+        "web",
+        "email",
+        "max"
+      ],
+      "description": "We never return a file bigger than the original."
+    }
+  },
+  "imageconvert": {
+    "format": {
+      "enum": [
+        "png",
+        "jpg",
+        "webp",
+        "avif"
+      ],
+      "description": "JPG works everywhere. WebP is smaller but some old apps cannot open it."
+    },
+    "quality": {
+      "description": "lossy quality (JPEG, WebP, AVIF)"
+    },
+    "background": {
+      "description": "colour that replaces transparency when the target has no alpha"
+    },
+    "keep_metadata": {
+      "description": "keep EXIF/GPS data (removed by default)"
+    }
+  },
+  "imagecrop": {
+    "mode": {
+      "enum": [
+        "ratio",
+        "box"
+      ],
+      "description": "crop to a centered aspect ratio or to an exact pixel box"
+    },
+    "ratio": {
+      "enum": [
+        "1-1",
+        "4-3",
+        "3-2",
+        "16-9"
+      ],
+      "description": "Keeps the biggest area from the center."
+    },
+    "x": {
+      "description": "box mode: distance from the left edge (px)"
+    },
+    "y": {
+      "description": "box mode: distance from the top edge (px)"
+    },
+    "width": {
+      "description": "box mode: width of the box (px)"
+    },
+    "height": {
+      "description": "box mode: height of the box (px)"
+    }
+  },
+  "imagepdf": {
+    "page_size": {
+      "enum": [
+        "fit",
+        "A4",
+        "letter"
+      ],
+      "description": "fit = page matches image"
+    },
+    "orientation": {
+      "enum": [
+        "auto",
+        "portrait",
+        "landscape"
+      ]
+    },
+    "margin": {
+      "description": "points"
+    },
+    "merge": {
+      "description": "one PDF with all images (else one PDF per image)"
+    }
+  },
+  "imageresize": {
+    "mode": {
+      "enum": [
+        "fit_box",
+        "exact",
+        "percent"
+      ],
+      "description": "Fit inside a size keeps the proportions; exact size can change them; percentage scales the whole picture."
+    },
+    "width": {
+      "description": "Width in pixels. Pictures are never enlarged, only reduced."
+    },
+    "height": {
+      "description": "Height in pixels. Optional when fitting inside a size; required for an exact size, where the proportions may change."
+    },
+    "percent": {
+      "description": "Percentage of the original size."
+    }
+  },
+  "merge": {},
+  "metadata": {
+    "title": {
+      "description": "omit = keep, empty string = remove"
+    },
+    "author": {},
+    "subject": {},
+    "keywords": {},
+    "creator": {},
+    "producer": {},
+    "clear_all": {
+      "description": "strip every metadata field (and XMP)"
+    }
+  },
+  "organize": {
+    "order": {
+      "description": "Output page sequence: 1-based source pages (repeat = duplicate, omit = delete) or 'blank' for an empty page."
+    },
+    "rotations": {
+      "description": "Extra clockwise rotation per source page number, applied to every copy."
+    },
+    "rotate": {
+      "description": "Extra clockwise rotation for each entry of `order` (same length), added to the source page's own rotation."
+    }
+  },
+  "pagenumber": {
+    "position": {
+      "enum": [
+        "top-left",
+        "top-center",
+        "top-right",
+        "bottom-left",
+        "bottom-center",
+        "bottom-right"
+      ]
+    },
+    "format": {
+      "description": "{n} = number, {total} = page count"
+    },
+    "start": {},
+    "pages": {
+      "description": "'all' or ranges such as 2-10"
+    },
+    "skip_first": {
+      "description": "leave the cover page unnumbered"
+    },
+    "font": {
+      "enum": [
+        "Helvetica",
+        "Times-Roman",
+        "Courier"
+      ]
+    },
+    "font_size": {},
+    "color": {},
+    "margin": {}
+  },
+  "pdf2excel": {
+    "table_layout": {
+      "enum": [
+        "per_sheet",
+        "one_sheet"
+      ],
+      "description": "One table per sheet keeps each table clean. All tables on one sheet stacks them top to bottom."
+    },
+    "pages": {
+      "description": "Pages to search for tables, for example 1-3, 5. Leave empty for all pages."
+    }
+  },
+  "pdf2ppt": {
+    "slide_content": {
+      "enum": [
+        "picture",
+        "picture_text"
+      ],
+      "description": "Picture looks exactly like the page but cannot be edited. Picture and text also adds the page text behind the picture so it can be searched and copied."
+    },
+    "dpi": {
+      "description": "Higher is sharper but makes a bigger file."
+    }
+  },
+  "pdf2word": {
+    "fidelity": {
+      "enum": [
+        "editable",
+        "keep_look"
+      ],
+      "description": "Editable text flows like a normal Word document. Keep the look follows the page more closely but is harder to edit (needs LibreOffice)."
+    },
+    "include_images": {
+      "description": "Pictures that can be extracted are placed in the document."
+    }
+  },
+  "pdfimage": {
+    "format": {
+      "enum": [
+        "png",
+        "jpg"
+      ]
+    },
+    "dpi": {},
+    "pages": {
+      "description": "'all' or ranges such as 1-3,5"
+    },
+    "quality": {
+      "description": "JPEG quality"
+    }
+  },
+  "ppt2pdf": {
+    "handout": {
+      "enum": [
+        "slides",
+        "h2",
+        "h3",
+        "h4",
+        "h6",
+        "h9"
+      ],
+      "description": "One slide per page is the normal PDF. Handouts fit several small slides on each page for printing."
+    },
+    "include_notes": {
+      "description": "Adds each slide's notes under it."
+    },
+    "include_hidden": {
+      "description": "Hidden slides are skipped unless you tick this."
+    }
+  },
+  "protect": {
+    "password": {},
+    "owner_password": {
+      "description": "defaults to the open password"
+    },
+    "allow_print": {},
+    "allow_copy": {},
+    "allow_modify": {}
+  },
+  "rotate": {
+    "angle": {
+      "enum": [
+        90,
+        180,
+        270
+      ],
+      "description": "clockwise degrees"
+    },
+    "pages": {
+      "description": "'all' or ranges such as 1-3,5"
+    }
+  },
+  "split": {
+    "mode": {
+      "enum": [
+        "ranges",
+        "every",
+        "extract",
+        "remove",
+        "size"
+      ]
+    },
+    "ranges": {
+      "description": "e.g. 1-3,5,8-10"
+    },
+    "every": {
+      "description": "pages per file"
+    },
+    "max_kb": {
+      "description": "max size per file in KB"
+    },
+    "merge_after": {
+      "description": "join all ranges into one file"
+    }
+  },
+  "unlock": {},
+  "watermark": {
+    "mode": {
+      "enum": [
+        "text",
+        "image"
+      ]
+    },
+    "text": {},
+    "font": {
+      "enum": [
+        "Helvetica",
+        "Helvetica-Bold",
+        "Times-Roman",
+        "Courier"
+      ]
+    },
+    "font_size": {},
+    "color": {},
+    "opacity": {},
+    "rotation": {},
+    "position": {
+      "enum": [
+        "top-left",
+        "top-center",
+        "top-right",
+        "middle-left",
+        "center",
+        "middle-right",
+        "bottom-left",
+        "bottom-center",
+        "bottom-right"
+      ]
+    },
+    "mosaic": {
+      "description": "repeat across the whole page"
+    },
+    "layer": {
+      "enum": [
+        "above",
+        "below"
+      ]
+    },
+    "pages": {
+      "description": "'all' or ranges such as 1-3,5"
+    },
+    "scale": {
+      "description": "image width as a fraction of the page"
+    }
+  },
+  "word2pdf": {
+    "page_size": {
+      "enum": [
+        "original",
+        "a4",
+        "letter"
+      ],
+      "description": "Keeps the size set in the document. Change it only if the receiver needs A4 or Letter: pages are scaled to fit."
+    }
+  }
+}
