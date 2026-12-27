@@ -46,7 +46,7 @@ function WarningItem({ warning, tools }: { warning: TaskWarning; tools: Tool[] }
   return (
     <li className="flex items-start gap-2">
       <TriangleAlert aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-muted" />
-      <span>
+      <span className="min-w-0 wrap-anywhere">
         {warning.file ? `${warning.file}: ` : ""}
         {text}{" "}
         {target && (
@@ -262,22 +262,22 @@ function ToolWorkspace({ tool, tools }: { tool: Tool; tools: Tool[] }) {
 
   return (
     <div data-group={isKnownGroup(tool.group) ? tool.group : "none"} className="mx-auto max-w-5xl p-4 sm:p-6">
-      <header className="flex items-center gap-4 rounded-2xl border border-border border-l-[6px] border-l-g bg-g-soft p-4 sm:p-5">
-        <span aria-hidden className="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-g text-g-fg shadow-sm">
+      <header className="flex items-center gap-3 sm:gap-4">
+        <span aria-hidden className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-g text-g-fg">
           {(() => {
             const Icon = toolIcon(tool.id);
-            return <Icon className="h-7 w-7" />;
+            return <Icon className="h-6 w-6" />;
           })()}
         </span>
         <div className="min-w-0">
-          <p className="text-xs font-semibold text-g-ink">{t(`groups.${tool.group}`, { defaultValue: tool.group })}</p>
+          <p className="text-xs font-medium text-muted">{t(`groups.${tool.group}`, { defaultValue: tool.group })}</p>
           <h1 className="font-display text-2xl font-semibold sm:text-3xl">{title}</h1>
           <p className="mt-0.5 text-sm text-muted">{description}</p>
         </div>
       </header>
 
       {note && (
-        <p role="note" className="mt-4 flex items-start gap-2 rounded-lg border border-border border-l-4 bg-surface p-3 text-sm">
+        <p role="note" className="mt-4 flex items-start gap-2 rounded-lg border border-border bg-surface p-3 text-sm">
           <Info aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-muted" />
           <span>{note}</span>
         </p>
@@ -294,8 +294,8 @@ function ToolWorkspace({ tool, tools }: { tool: Tool; tools: Tool[] }) {
         </p>
       )}
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_20rem]">
-        <section aria-labelledby="files-h" className="grid content-start gap-4">
+      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <section aria-labelledby="files-h" className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-4">
           <h2 id="files-h" className="sr-only">
             {t("toolPage.files")}
           </h2>
@@ -397,7 +397,7 @@ function ToolWorkspace({ tool, tools }: { tool: Tool; tools: Tool[] }) {
         {run.isError && (
           <div role="alert" className="flex items-start gap-2 rounded-lg border border-danger/40 bg-danger-soft p-3 text-sm text-danger">
             <AlertCircle aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
-            <div>
+            <div className="min-w-0 wrap-anywhere">
               <p className="font-medium">
                 {isWrongPassword(run.error) ? t("toolPage.passwordNeeded") : errorText(t, run.error, tool.id, tool.max_files)}
               </p>
@@ -411,7 +411,7 @@ function ToolWorkspace({ tool, tools }: { tool: Tool; tools: Tool[] }) {
               <CheckCircle2 aria-hidden className="h-5 w-5" />
               {warnings.length ? t("toolPage.resultWarn", { count: warnings.length }) : t("toolPage.resultTitle")}
             </h2>
-            <p className="mt-1 text-sm text-muted">
+            <p className="mt-1 text-sm text-muted wrap-anywhere">
               {outputs.length > 1
                 ? t("toolPage.multipleOutputs", { count: outputs.length })
                 : outputs[0]?.filename}
@@ -484,7 +484,7 @@ function ToolWorkspace({ tool, tools }: { tool: Tool; tools: Tool[] }) {
                 <ul aria-labelledby="next-h" className="mt-2 flex flex-wrap gap-2">
                   {steps.map((x) => (
                     <li key={x.id} data-group={isKnownGroup(x.group) ? x.group : "none"}>
-                      <Button size="sm" className="border-l-4 border-l-g" onClick={() => useElsewhere(x.id)}>
+                      <Button size="sm" onClick={() => useElsewhere(x.id)}>
                         <ToolIcon toolId={x.id} group={x.group} variant="bare" className="h-4 w-4" />
                         {t(`tools.${x.id}.title`, { defaultValue: x.title })}
                       </Button>

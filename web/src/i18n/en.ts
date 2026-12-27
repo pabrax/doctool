@@ -1,6 +1,7 @@
 const en = {
-  app: { name: "doctool", tagline: "Your documents, under your control" },
+  app: { name: "doctool" },
   nav: {
+    closeMenu: "Close menu",
     home: "Home",
     tools: "Tools",
     menu: "Menu",
@@ -207,6 +208,7 @@ const en = {
     unlock: "Unlock",
   },
   dropzone: {
+    titleTouch: "Tap to select files",
     title: "Drop files here or click to select",
     release: "Release to add your files",
     pdf: "PDF files",
@@ -397,6 +399,7 @@ const en = {
     showDetails: "Show descriptions",
   },
   library: {
+    more: "More actions",
     title: "Library",
     subtitle: "Every document you process is kept here with its full history.",
     empty: "No documents yet. Upload a PDF or run a tool to start your library.",

@@ -1,8 +1,9 @@
 import type { Dict } from "./en";
 
 const es: Dict = {
-  app: { name: "doctool", tagline: "Tus documentos, bajo tu control" },
+  app: { name: "doctool" },
   nav: {
+    closeMenu: "Cerrar menú",
     home: "Inicio",
     tools: "Herramientas",
     menu: "Menú",
@@ -209,6 +210,7 @@ const es: Dict = {
     unlock: "Desbloquear",
   },
   dropzone: {
+    titleTouch: "Toca para elegir archivos",
     title: "Suelta archivos aquí o haz clic para elegir",
     pdf: "Archivos PDF",
     image: "Imágenes (JPG, PNG, WEBP, GIF, BMP)",
@@ -399,6 +401,7 @@ const es: Dict = {
     showDetails: "Mostrar descripciones",
   },
   library: {
+    more: "Más acciones",
     title: "Biblioteca",
     subtitle: "Cada documento que procesas se guarda aquí con todo su historial.",
     empty: "Aún no hay documentos. Sube un PDF o ejecuta una herramienta para empezar tu biblioteca.",

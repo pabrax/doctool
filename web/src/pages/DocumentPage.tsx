@@ -10,7 +10,7 @@ import { api } from "@/lib/api";
 import { isKnownGroup } from "@/lib/toolIcons";
 import { errorText } from "@/lib/errors";
 import type { InputRef, Version } from "@/lib/types";
-import { sortByGroup, toolPath, useTools } from "@/lib/useTools";
+import { sortByGroup, takesPdf, toolPath, useTools } from "@/lib/useTools";
 import { formatBytes, formatDate, uid } from "@/lib/utils";
 
 export function DocumentPage() {
@@ -151,11 +151,11 @@ export function DocumentPage() {
           </h2>
           <ul className="flex flex-wrap gap-2">
             {sortByGroup(tools ?? [])
-              .filter((x) => x.accepts !== "image")
+              .filter(takesPdf)
               .filter((x) => !current.encrypted || x.id === "unlock")
               .map((x) => (
                 <li key={x.id} data-group={isKnownGroup(x.group) ? x.group : "none"}>
-                  <Button size="sm" className="border-l-4 border-l-g" onClick={() => use(x.id)}>
+                  <Button size="sm" onClick={() => use(x.id)}>
                     <ToolIcon toolId={x.id} group={x.group} variant="bare" className="h-4 w-4" />
                     {toolTitle(x.id)}
                   </Button>
