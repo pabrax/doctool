@@ -32,7 +32,7 @@ COPY api/pyproject.toml ./
 COPY api/doctool ./doctool
 RUN pip install --no-cache-dir .
 COPY --from=web /web/dist /app/web/dist
-RUN useradd --create-home --uid 10001 doctool && mkdir /data && chown doctool /data
+RUN useradd --create-home --uid 10001 doctool && mkdir -p /data && chown -R doctool /data
 USER doctool
 VOLUME ["/data"]
 EXPOSE 8000
