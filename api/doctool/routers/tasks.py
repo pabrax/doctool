@@ -32,6 +32,7 @@ from doctool.schemas import ProcessBody, TaskCreate, TaskOut, ToolOut
 from doctool.storage import BlobStore
 from doctool.tools.base import Tool, ToolError, ToolInput, redact, registry, secret_fields
 from doctool.tools.imageutil import InputError
+from doctool.tools.officebase import OfficeTool, accepted_extensions
 
 log = logging.getLogger("doctool")
 router = APIRouter(prefix="/api/v1", tags=["tasks"])
@@ -87,7 +88,7 @@ def validate_params(tool: Tool, params: dict):
 
 
 @router.get("/tools", response_model=list[ToolOut])
-def list_tools():
+def list_tools(settings: Settings = Depends(get_settings)):
     return [
         ToolOut(
             id=t.id,
@@ -100,7 +101,7 @@ def list_tools():
             params_schema=t.params_schema(),
             available=t.available(),
             requires=list(t.requires),
-            extensions=list(t.extensions),
+            extensions=list(accepted_extensions(t.extensions, settings.visitor_libraries)),
         )
         for t in registry.all()
     ]
@@ -171,7 +172,10 @@ async def add_task_file(
     elif file is not None:
         data = await read_upload(file, settings)
         try:
-            tool.check_upload(file.filename or "input", data)
+            if isinstance(tool, OfficeTool):
+                tool.check_upload(file.filename or "input", data, settings.visitor_libraries)
+            else:
+                tool.check_upload(file.filename or "input", data)
         except InputError as exc:
             raise HTTPException(
                 422, detail={"state": exc.state, "message": str(exc)}
@@ -322,8 +326,9 @@ def _store_outputs(db, blobs, task, ins, outputs, params, save_to_library):
         )
         is_pdf = out.data.lstrip()[:5] == b"%PDF-"
         if save_to_library and is_pdf:
-            if single_source and len(outputs) == 1:
-                parent = db.get(Version, single_source.version_id)
+            # The source can be deleted or expire while the tool runs: save a new document then.
+            parent = db.get(Version, single_source.version_id) if single_source else None
+            if parent and len(outputs) == 1:
                 doc = db.get(Document, parent.document_id)
                 version = library.add_version(
                     db, blobs, doc, out.data, out.name, parent, task.tool, history

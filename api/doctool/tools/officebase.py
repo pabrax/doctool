@@ -65,6 +65,15 @@ def prepare_package(data: bytes, ext: str) -> tuple[bytes, list[dict]]:
     return data, warnings
 
 
+# LibreOffice follows links inside these files and nothing here removes them: an RTF embeds a
+# local picture even with the locked profile (measured). ODF is refused as a precaution.
+_LINKS_NOT_NEUTRALISED = frozenset({"rtf", "odt", "ods", "odp"})
+
+
+def accepted_extensions(extensions: tuple[str, ...], public: bool) -> tuple[str, ...]:
+    return tuple(e for e in extensions if not (public and e in _LINKS_NOT_NEUTRALISED))
+
+
 class LibreOfficeMixin:
     """Gives a tool `lo_session()`: the single LibreOffice lane, held for the whole task."""
 
@@ -105,12 +114,14 @@ class OfficeTool(LibreOfficeMixin, Tool):
     def check_input(self, data: bytes) -> None:
         """Office inputs are validated by check_upload (they need the file name)."""
 
-    def check_upload(self, filename: str, data: bytes) -> None:
+    def check_upload(self, filename: str, data: bytes, public: bool = False) -> None:
         st = Settings.from_env()
         try:
             ext = officecore.source_ext(filename)
             if ext not in self.extensions:
                 raise OfficeError("unsupported", "this tool does not accept that file type")
+            if ext not in accepted_extensions(self.extensions, public):
+                raise OfficeError("unsupported", f".{ext} files are off on this public server")
             officecore.guard_package(
                 data,
                 ext,

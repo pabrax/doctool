@@ -22,7 +22,11 @@ local Python install.
 The image sets `DOCTOOL_VISITOR_LIBRARIES=1`. Each browser gets a random anonymous cookie and can
 only reach its own documents and tasks; anything else answers 404. The database keeps a hash of the
 cookie, never the cookie. Documents are deleted `DOCTOOL_LIBRARY_TTL_HOURS` hours after the upload
-(24 by default, checked every 10 minutes).
+(24 by default, checked every 10 minutes). The copy a conversion keeps for its download lasts 24
+hours from the conversion, so a file used late in its life can remain up to 48 hours.
+
+RTF, ODT, ODS and ODP files are refused in this mode: LibreOffice follows the links inside them, and
+a crafted RTF was able to embed a picture from the server's disk.
 
 The Compose file sets it to `0`: one library for one person, which never expires. A document saved
 in one mode is not visible in the other.

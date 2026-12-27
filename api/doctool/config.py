@@ -68,7 +68,10 @@ class Settings(BaseModel):
             _positive(values, env, key, int)
         for key in ("office_timeout_seconds", "office_slot_wait_seconds"):
             _positive(values, env, key, float)
-        values["visitor_libraries"] = env.get("DOCTOOL_VISITOR_LIBRARIES") == "1"
+        visitors = env.get("DOCTOOL_VISITOR_LIBRARIES", "0").strip().lower()
+        if visitors not in ("0", "1", "true", "false"):  # a typo must not turn privacy off
+            raise ValueError("DOCTOOL_VISITOR_LIBRARIES must be 1 or 0")
+        values["visitor_libraries"] = visitors in ("1", "true")
         _positive(values, env, "library_ttl_hours", int)
         if env.get("DOCTOOL_OFFICE_WARMUP") == "0":
             values["office_warmup"] = False

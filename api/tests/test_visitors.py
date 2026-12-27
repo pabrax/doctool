@@ -122,7 +122,7 @@ def test_cookie_is_protected_and_stored_hashed(app, alice):
     header = r.headers["set-cookie"].lower()
     for flag in ("httponly", "samesite=lax", "secure", "path=/"):
         assert flag in header
-    token = r.cookies[COOKIE]
+    token = r.cookies[f"__Host-{COOKIE}"]  # a sibling domain cannot plant this name
     assert len(token) >= 43
     with app.state.session_factory() as db:
         assert db.query(Document).one().owner not in ("", token)
@@ -221,3 +221,59 @@ def test_existing_database_gets_the_owner_column(tmp_path):
     with make_session_factory(path)() as db:
         assert db.query(Document).one().owner == ""
         assert db.query(Task).all() == []
+
+
+def test_responses_that_hand_out_an_identity_are_never_cached(tmp_path):
+    web = tmp_path / "web"
+    web.mkdir()
+    (web / "index.html").write_text("<html></html>")
+    (web / "robots.txt").write_text("x")
+    app = create_app(settings_for(tmp_path, web_dir=web))
+    with TestClient(app):
+        for url in ("/", "/index.html", "/robots.txt", "/missing.txt"):
+            r = TestClient(app).get(url)
+            assert "set-cookie" in r.headers, url
+            assert r.headers["cache-control"] == "private, no-store", url
+
+
+@pytest.mark.parametrize("value,on", [("true", True), ("1", True), ("false", False)])
+def test_env_switch_accepts_words(monkeypatch, value, on):
+    monkeypatch.setenv("DOCTOOL_VISITOR_LIBRARIES", value)
+    assert Settings.from_env().visitor_libraries is on
+
+
+def test_env_switch_refuses_a_typo_instead_of_turning_privacy_off(monkeypatch):
+    monkeypatch.setenv("DOCTOOL_VISITOR_LIBRARIES", "yess")
+    with pytest.raises(ValueError, match="DOCTOOL_VISITOR_LIBRARIES"):
+        Settings.from_env()
+
+
+@pytest.mark.parametrize("tool,name", [("word2pdf", "a.rtf"), ("word2pdf", "a.odt"),
+                                       ("excel2pdf", "a.ods"), ("ppt2pdf", "a.odp")])
+def test_public_server_refuses_formats_whose_links_are_not_neutralised(alice, tool, name):
+    """An RTF can embed a server file through INCLUDEPICTURE "file:///..." (measured)."""
+    task = new_task(alice, tool, {"_": 0})
+    r = alice.post(f"{API}/tasks/{task}/files", files={"file": (name, b"{\\rtf1 hi}")})
+    assert r.status_code == 422
+    assert "public" in r.json()["detail"]["message"]
+    ext = name.split(".")[1]
+    tools = {t["id"]: t["extensions"] for t in alice.get(f"{API}/tools").json()}
+    assert ext not in tools[tool] and tools[tool]
+
+
+def test_result_is_kept_when_the_source_expires_during_the_conversion(app, alice, monkeypatch):
+    from doctool.tools.base import registry
+
+    doc = upload(alice)
+    task = new_task(alice)
+    alice.post(f"{API}/tasks/{task}/files", data={"version_id": doc["latest_version"]["id"]})
+    tool, run = registry.get("rotate"), registry.get("rotate").run
+
+    def slow_run(inputs, params):
+        assert alice.delete(f"{API}/documents/{doc['id']}").status_code == 204
+        return run(inputs, params)
+
+    monkeypatch.setattr(tool, "run", slow_run)
+    r = alice.post(f"{API}/tasks/{task}/process", json={"save_to_library": True})
+    assert r.status_code == 200, r.text
+    assert len(alice.get(f"{API}/documents").json()) == 1

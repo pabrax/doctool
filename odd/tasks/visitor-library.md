@@ -22,5 +22,5 @@ branch: feat/visitor-library
 - [x] T1 Failing tests - by: main
 - [x] T2 Owner column, cookie, ownership checks, expiry - by: main (one dependent chain) - accept: S1, full suite passes
 - [x] T3 Dockerfile, Compose, docs - by: main
-- [ ] T4 Independent security review - by: security-reviewer
+- [x] T4 Independent security review: pass, 7 minor. Fixed: cached Set-Cookie, `__Host-` name, env typo, source expiring mid-run; ODF/RTF refused in public mode. Accepted: millisecond race when identical bytes are deleted and uploaded at once (no leak) - by: security-reviewer
 - [ ] T5 Merge and deploy - by: owner approval - accept: two browsers on the live demo do not see each other's files
