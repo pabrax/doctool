@@ -19,7 +19,7 @@ FROM python:3.12-slim AS runtime
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
       libreoffice-core libreoffice-writer libreoffice-calc libreoffice-impress \
-      libreoffice-draw libreoffice-pdfimport \
+      libreoffice-draw \
       fonts-liberation fonts-crosextra-carlito fonts-crosextra-caladea fonts-dejavu-core \
       tini \
  && rm -rf /var/lib/apt/lists/*
